@@ -150,6 +150,8 @@ public partial class Dropzone<TItem>
 
     public void OnDragStart(TItem item)
     {
+        DragStart?.Invoke(item);
+        
         DragDropService.ShouldRender = true;
         DragDropService.ActiveItem = item;
         DragDropService.Items = Items;
@@ -227,6 +229,12 @@ public partial class Dropzone<TItem>
     /// </summary>
     [Parameter]
     public Func<TItem, bool> AllowsDrag { get; set; }
+
+    /// <summary>
+    /// Allows to pass a delegate which executes if a drag operation starts
+    /// </summary>
+    [Parameter]
+    public Action<TItem> DragStart { get; set; }
 
     /// <summary>
     /// Allows to pass a delegate which executes if a drag operation ends

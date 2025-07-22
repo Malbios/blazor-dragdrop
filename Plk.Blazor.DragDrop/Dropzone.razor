@@ -1,10 +1,9 @@
 @typeparam TItem
 @inject DragDropService<TItem> DragDropService
-@using System.Text
 @using Microsoft.AspNetCore.Components.Web.Virtualization;
 @implements IDisposable
 
-<div id="@Id" class="@GetClassesForDropzone()" @ondragover:preventDefault @ondragover="()=> { }" @ondragenter:preventDefault @ondragenter="()=> { }" @ondrop="()=>OnDrop()" @ondrop:preventDefault ondragstart="event.dataTransfer.setData('text', event.target.id);"
+<div id="@Id" class="@GetClassesForDropzone()" @ondragover:preventDefault @ondragover="()=> { }" @ondragenter:preventDefault @ondragenter="()=> { }" @ondrop="OnDrop" @ondrop:preventDefault ondragstart="event.dataTransfer.setData('text', event.target.id);"
 @ondrop:stopPropagation
 @ondragenter:stopPropagation
 @ondragend:stopPropagation
@@ -15,21 +14,22 @@
     @if (Virtualize)
     {
         <Virtualize Context="item" TItem="TItem" Items="Items" OverscanCount="VirtualizeOptions.OverscanCount" ItemSize="VirtualizeOptions.ItemSize" ItemsProvider="VirtualizeOptions.ItemsProvider">
-            @rowFragment(item)
+            @RowFragment(item)
         </Virtualize>
     }
     else
     {
         @foreach (var item in Items)
         {
-            @rowFragment(item)
+            @RowFragment(item)
         }
     }
 
     @Footer
 </div>
 @code {
-    protected RenderFragment<TItem> rowFragment => item => __builder =>
+
+    private RenderFragment<TItem> RowFragment => item => __builder =>
      {
 
          @if (Items != null && (Items.IndexOf(item) == 0 && MaxItems == null || MaxItems > 1))
@@ -39,9 +39,9 @@
 
          <div draggable="@IsItemDragable(item)"
          @ondragstart="()=>OnDragStart(item)"
-         @ondragend="()=>OnDragEnd()"
+         @ondragend="OnDragEnd"
          @ondragenter="()=>OnDragEnter(item)"
-         @ondragleave="()=>OnDragLeave()"
+         @ondragleave="OnDragLeave"
           class="@GetClassesForDraggable(item) @CheckIfItemIsInTransit(item) @CheckIfItemIsDragTarget(item) @CheckIfDragOperationIsInProgess() @CheckIfDraggable(item)">
 
              @{
