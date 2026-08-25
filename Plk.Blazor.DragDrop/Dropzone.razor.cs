@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using System.Text;
 
 namespace Plk.Blazor.DragDrop;
@@ -138,6 +139,21 @@ public partial class Dropzone<TItem>
         DragDropService.ShouldRender = true;
         StateHasChanged();
         DragDropService.ShouldRender = false;
+    }
+
+    /// <summary>
+    /// Sets the browser's native drag cursor (dataTransfer.dropEffect) to reflect whether the
+    /// item currently being dragged would actually be accepted here - "none" shows the
+    /// forbidden/no-drop cursor instead of the default copy/move cursor.
+    /// </summary>
+    public void OnDragOver(DragEventArgs e)
+    {
+        var activeItem = DragDropService.ActiveItem;
+        if (activeItem == null)
+            return;
+
+        var accepted = !IsMaxItemLimitReached() && IsItemAccepted(DragDropService.DragTargetItem);
+        e.DataTransfer.DropEffect = accepted ? "move" : "none";
     }
 
     public void OnDragLeave()
