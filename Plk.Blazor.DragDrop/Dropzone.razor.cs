@@ -259,6 +259,15 @@ public partial class Dropzone<TItem>
     public Action<TItem> DragEnd { get; set; }
 
     /// <summary>
+    /// Allows to pass a delegate which executes on a successful drop, receiving the dropped item
+    /// plus the client (viewport-relative) X/Y coordinates of the drop. Raised in addition to
+    /// OnItemDrop, not instead of it - existing consumers that only need "what was dropped" are
+    /// unaffected.
+    /// </summary>
+    [Parameter]
+    public Action<TItem, double, double> OnItemDropAt { get; set; }
+
+    /// <summary>
     /// Raises a callback with the dropped item as parameter in case the item can not be dropped due to the given Accept Delegate
     /// </summary>
     [Parameter]
@@ -365,7 +374,7 @@ public partial class Dropzone<TItem>
         return true;
     }
 
-    private void OnDrop()
+    private void OnDrop(DragEventArgs e)
     {
         DragDropService.ShouldRender = true;
         if (!IsDropAllowed())
@@ -426,6 +435,7 @@ public partial class Dropzone<TItem>
         DragDropService.Reset();
         StateHasChanged();
         OnItemDrop.InvokeAsync(activeItem);
+        OnItemDropAt?.Invoke(activeItem, e.ClientX, e.ClientY);
     }
 
     private void Swap(TItem draggedOverItem, TItem activeItem)
